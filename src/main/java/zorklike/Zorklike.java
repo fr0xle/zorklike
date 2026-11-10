@@ -141,7 +141,7 @@ public class Zorklike {
 		Command moveRooms = (String action, ArrayList<String> objects, ArrayList<String> targets) -> {
 			if (targets!=null) {
 				if (targets.size() > 1) {
-					System.out.println(redBackground + "Hey Sonic, you can only travel to one room per command. Slow down. I will only move you to the first room in that list." + resetFormatting);
+					System.out.println(redBackground + "Hey, you can only travel to one room per command. Slow down. I will only move you to the first room in that list. My god. Talk about impatient." + resetFormatting);
 				}
 				Connection[] connectionList = curRoom[0].getConnections();
 				for (Connection connect : connectionList) {
@@ -255,7 +255,7 @@ public class Zorklike {
 							}
 						}
 						if (!itemInRoom) {
-							System.out.println(redBackground + "There is no " + curTarget + " in this room." + resetFormatting);
+							System.out.println(redBackground + "There is no " + curTarget + " item in this room." + resetFormatting);
 						}
 					}
 				}
@@ -287,7 +287,7 @@ public class Zorklike {
 						}
 					}
 					if (!itemInRoom) {
-						System.out.println(redBackground + "There is no " + curObject + " in this room." + resetFormatting);
+						System.out.println(redBackground + "There is no " + curObject + " item in this room." + resetFormatting);
 					}
 				}
 			}
@@ -466,12 +466,24 @@ public class Zorklike {
 			ArrayList<String> unlockers = new ArrayList<>();
 			if (itemIsTarget==1) {
 				unlockers = targets;
-				openable = objects.get(0);
+				try {
+					openable = objects.get(0);
+				}
+				catch (NullPointerException err) {
+					System.out.println(redBackground + "Not sure you said that right, did you include a word to separate the object you want to open with what you want to open it with? (i.e. \"open the door with the key\")" + resetFormatting);
+					return 0;
+				}
 			}
 			else if (itemIsTarget==0) {
 				unlockers = objects;
-				openable = targets.get(0);
-			}
+				try {
+					openable = targets.get(0);
+				}
+				catch (NullPointerException err) {
+					System.out.println(redBackground + "Not sure you said that right, did you include a word to separate the object you want to open with what you want to open it with? (i.e. \" open the door with the key \")" + resetFormatting);
+					return 0;
+				}
+		}
 			else if (itemIsTarget==2) {
 				System.out.println("Please refrain from using openable objects as keys.");
 			}
@@ -638,6 +650,7 @@ public class Zorklike {
 			return 0;
 		};
 		commandHashMap.put("open",open);
+		commandHashMap.put("unlock",open);
 
 		//game running
 		while (run) {
@@ -692,7 +705,6 @@ public class Zorklike {
 				boolean objAndTarg = false;
 				// if there is a splitter word, that means there is an object and a target in the sentence
 				for (String item : tokenized) {
-					System.out.println(item);
 					for (String compare : Dictionary.splitters) {
 						if (item.equalsIgnoreCase(compare)) {
 							objAndTarg = true;
@@ -702,26 +714,86 @@ public class Zorklike {
 				// if there is an object and a target
 				if (objAndTarg) {
 					ArrayList<String> targetList = new ArrayList<String>();
-					ArrayList<String> objectList= new ArrayList<String>();
-					boolean targl = true;
+					ArrayList<String> objectList = new ArrayList<String>();
+					ArrayList<String> firstList = new ArrayList<String>();
+					ArrayList<String> secondList = new ArrayList<String>();
+					boolean firstDone = false;
 					boolean swap = false;
-
-					for (String item : tokenized) {
-						if (Arrays.asList(Dictionary.splitters).contains(item.toLowerCase())) {
-							if (item.equalsIgnoreCase("open")) {
-								action="open";
-								swap=true;
-							}
-							targl=false;
-							continue;
-						}
-						if (targl) {
-							targetList.add(item);
+					for (Iterator<String> i=tokenized.iterator();i.hasNext();) {
+						String token = i.next();
+						if (token.equalsIgnoreCase("open")) {
+							action="open";
+							swap=true;
+							firstDone = true;
+							i.remove();
 						}
 						else {
-							objectList.add(item);
+							boolean isSplitter = false;
+							for (String compare : Dictionary.splitters) {
+								if (token.equalsIgnoreCase(compare)) {
+									isSplitter = true;
+									break;
+								}
+							}
+							if (isSplitter) {
+								i.remove();
+								firstDone = true;
+							}
+							else {
+								if (!firstDone) {
+									firstList.add(token);
+								}
+								else {
+									secondList.add(token);
+								}
+							}
 						}
 					}
+					int i=0;
+					while (i<firstList.size()) {
+						String currentWord = firstList.get(i).toLowerCase();
+						String foundWord = null;
+						int matchedWordAmount = 0;
+						for (int length=firstList.size()-i;length>0;length--) {
+							List<String> subList = firstList.subList(i,i+length);
+							String checkingPhrase = String.join(" ",subList).toLowerCase();
+
+							if (dictionary.searchFurniture(checkingPhrase) || dictionary.searchRooms(checkingPhrase)) {
+								foundWord = checkingPhrase;
+								matchedWordAmount = length;
+								break;
+							}
+						}
+						if (foundWord==null) {
+							foundWord = currentWord;
+							matchedWordAmount = 1;
+						}
+						targetList.add(foundWord);
+						i+=matchedWordAmount;
+					}
+					i=0;
+					while (i<secondList.size()) {
+						String currentWord = secondList.get(i).toLowerCase();
+						String foundWord = null;
+						int matchedWordAmount = 0;
+						for (int length=secondList.size()-i;length>0;length--) {
+							List<String> subList = secondList.subList(i,i+length);
+							String checkingPhrase = String.join(" ",subList).toLowerCase();
+
+							if (dictionary.searchItems(new ArrayList<>(List.of(checkingPhrase)))==1||dictionary.searchItems(new ArrayList<>(List.of(checkingPhrase)))==2) {
+								foundWord = checkingPhrase;
+								matchedWordAmount = length;
+								break;
+							}
+						}
+						if (foundWord==null) {
+							foundWord = currentWord;
+							matchedWordAmount = 1;
+						}
+						objectList.add(foundWord);
+						i+=matchedWordAmount;
+					}
+					// end of updated
 					if (targetList.size() > 0) {
 						if (!swap) {
 							targets.addAll(targetList);
@@ -747,74 +819,8 @@ public class Zorklike {
 				}
 				// if there is only an object or a target
 				else {
-					// boolean checkRooms = false; 
-					// if (tokenized.size()>0) {
-					// 	checkRooms = dictionary.searchRooms(tokenized.get(0).toLowerCase());
-					// }
-					// boolean checkItems = false;
-					//if (tokenized.size()>0) {
-					//	if (dictionary.searchItems(tokenized) == 0) {
-					//		checkItems = false;
-					//	}
-					//	else if (dictionary.searchItems(tokenized) == 1 || dictionary.searchItems(tokenized) == 2) {
-					//		checkItems = true;
-					//	}
-					//}
-					//boolean checkFurniture = false;
-					//if (tokenized.size()>1) {
-					//	checkFurniture = dictionary.searchFurniture(tokenized.get(0).toLowerCase());
-					//}
-					//if (checkFurniture && tokenized.size()>1) {
-					//	System.out.println("You can only interact with one piece of furniture at a time.");
-						//yea, you tell em!
-					//}
-					//System.out.println(checkRooms);
-					// think this is where the "ke" bug is
-					//if (checkRooms) {
-					//	for (String token : tokenized) {
-					//		targets.add(token.toLowerCase());
-					//	}
-					//}
-					//else if (checkItems) {
-					//	for (String token : tokenized) {
-					//		objects.add(token.toLowerCase());
-					//	}
-					//}
-					//else if (checkFurniture) {
-					//	for (String token : tokenized) {
-					//		targets.add(token.toLowerCase());
-					//	}
-					//}
-					//for (String token : tokenized) {
-					//	if (token.equalsIgnoreCase("around")) {
-					//		action = "around";
-					//	}
-					//	else if (token.equalsIgnoreCase("foreward") || token.equalsIgnoreCase("front") || token.equalsIgnoreCase("forewards")) {
-					//		action = "front";
-					//	}
-					//	else if (token.equalsIgnoreCase("backward") || token.equalsIgnoreCase("back") || token.equalsIgnoreCase("backwards")) {
-					//		action = "back";
-					//	}
-					//	else if (token.equalsIgnoreCase("left")) {
-					//		action = "left";
-					//	}
-					//	else if (token.equalsIgnoreCase("right")) {
-					//		action = "right";
-					//	}
-					//	else if (token.equalsIgnoreCase("inventory")) {
-					//		action = "inventory";
-					//	}
-					//	else if (token.equalsIgnoreCase("backpack")) {
-					//		action = "inventory";
-					//	}
-					//	else if (token.equalsIgnoreCase("backpack")) {
-					//		action = "backpack";
-					//		objects.clear();
-					//		targets.clear();
-					//	}	
-					//}
 					int i = 0;
-					while (i< tokenized.size()) {
+					while (i<tokenized.size()) {
 						String currentWord = tokenized.get(i).toLowerCase();
 						if (currentWord.matches("(?i)fore?ward?s?") || currentWord.equalsIgnoreCase("front")) {
 							action = "front";
@@ -826,11 +832,27 @@ public class Zorklike {
 							i++;
 							continue;
 						}
+						if (currentWord.matches("(?i)righ?t")) {
+							action = "right";
+							i++;
+							continue;
+						}
+						if (currentWord.matches("(?i)left?")) {
+							action = "right";
+							i++;
+							continue;
+						}
 						if (currentWord.equalsIgnoreCase("inventory") || currentWord.equalsIgnoreCase("backpack")) {
 							action = "inventory";
 							i++;
 							continue;
 						}
+						if (currentWord.equalsIgnoreCase("around")) {
+							action = "around";
+							i++;
+							continue;
+						}
+						
 
 						String foundWord = null;
 						boolean isFurnitureOrRoom = false;
@@ -852,7 +874,6 @@ public class Zorklike {
 								break;
 							}
 						}
-
 						// fallback, if nothing matched, add at least something
 						if (foundWord==null) {
 							foundWord = currentWord;
@@ -868,7 +889,7 @@ public class Zorklike {
 						}
 
 						// go foreward by the amount of words in the name
-						i += matchedWordAmount;
+						i+=matchedWordAmount;
 					}
 				}
 
