@@ -20,6 +20,7 @@ public class Zorklike {
 	static Dictionary dictionary;
 	static enum Type {
 		KEY,
+		//cd was something but ive lowkey scrapped the idea
 		CD,
 		WEAPON,
 		RANDOM,
@@ -81,7 +82,7 @@ public class Zorklike {
 		//testroom2
 		rooms.add(new Room("testroom2","testing room travel","yuhhhh",new Connection("back","testroom",true,"key","axe")));
 		//testroom2 items
-		rooms.get(1).addFurniture(new Furniture("iron chest","a iron chest","A locked iron chest sits in the center of the room. You need the color gray to unlock this.",true,false,new Item(Type.RANDOM,"lint","ball of lint","A ball of lint",false,0,0,null)).addRequirements("gray"));
+		rooms.get(1).addFurniture(new Furniture("iron chest","a iron chest","A locked iron chest sits in the center of the room.",true,false,new Item(Type.RANDOM,"lint","ball of lint","A ball of lint.",false,0,0,null)).addRequirements("gray"));
 
 		// behind you, testroom
 
@@ -297,6 +298,54 @@ public class Zorklike {
 			commandHashMap.put(cmd,grabItem);
 		}
 
+		//dropping items
+		Command drop = (String action, ArrayList<String> objects, ArrayList<String> targets) -> {
+			System.out.println("But you need all those items :(");	
+			return 0;
+		};
+		commandHashMap.put("drop",drop);
+
+		//xyzzy
+		Command xyzzy = (String action, ArrayList<String> objects, ArrayList<String> targets) -> {
+			System.out.println("fuh naw");
+			return 0;
+		};
+		commandHashMap.put("xyzzy",xyzzy);
+
+		//quit
+		Command quit = (String action, ArrayList<String> objects, ArrayList<String> targets) -> {
+			System.out.print("Are you sure you want to quit? Your progress will not be saved. If you wish to save, please say \"save\". [y/n] ");
+			String input = scan.nextLine();
+			if (input.equalsIgnoreCase("y")||input.equalsIgnoreCase("yes")) {
+				System.out.println(blueBackground + "Byebye!" + resetFormatting);
+				System.exit(0);
+			}
+			else if (input.equalsIgnoreCase("n")||input.equalsIgnoreCase("no")) {
+				System.out.println("Ok!");
+				return 0;
+			}
+			else if (input.equalsIgnoreCase("save")) {
+				//can i run save from another async func
+				//ts not working man FIX THIIIIIIIIIIIS
+				System.out.println("ts not implemented yet yo");
+				commandHashMap.get("save").command(null,null,null);
+			}
+			return 0;
+		};
+		commandHashMap.put("quit",quit);
+
+		//save
+		Command	save = (String action, ArrayList<String> objects, ArrayList<String> targets) -> {
+			return 0;
+		};
+		commandHashMap.put("save",save);
+
+		//load
+		Command load = (String action, ArrayList<String> objects, ArrayList<String> targets) -> {
+			return 0;
+		};
+		commandHashMap.put("load",load);
+
 		//examine an object/item
 		Command examine = (String action, ArrayList<String> objects, ArrayList<String> targets) -> {
 			if (!(targets==null && objects==null)) {
@@ -441,6 +490,13 @@ public class Zorklike {
 			return 0;
 		};
 		commandHashMap.put("find",find);
+		
+		//close command
+		Command close = (String action, ArrayList<String> objects, ArrayList<String> targets) -> {
+			System.out.println("Nah, I'm not gonna close that. Mainly because I don't know how or why I would implement that. Sorry.");
+			return 0;	
+		};
+		commandHashMap.put("close",close);
 		//do this
 		//open/unlocking
 		// ok so what ya gotta do (because items and rooms can be both objects and items) is this
@@ -838,7 +894,7 @@ public class Zorklike {
 							continue;
 						}
 						if (currentWord.matches("(?i)left?")) {
-							action = "right";
+							action = "left";
 							i++;
 							continue;
 						}

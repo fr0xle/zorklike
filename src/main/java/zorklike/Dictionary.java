@@ -7,7 +7,7 @@ public class Dictionary {
     private String[] roomNames;
     private String[] itemNames;
     private String[] furnNames;
-    public static String[] actions = {"peer","list","go","move","find","search","look","examine","take","grab","get","unlock","open","close","drop","foreward","front","forewards","right","left","back","backward","backwards","inventory","backpack","around","use","quit","xyzzy"};
+    public static String[] actions = {"peer","list","go","move","find","search","look","examine","take","grab","get","unlock","open","close","drop","foreward","front","forewards","right","left","back","backward","backwards","inventory","backpack","around","use","save","load","quit","xyzzy"};
     public static String[] useless = {"into","to","an","a","me","my","i","your","you","the","mine","at","the"};
     public static String[] splitters = {"with","in","inside","into","on","onto","off","open"};
     public static String[] flags = {"and",","};
