@@ -3,9 +3,9 @@ package zorklike;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Arrays;
-import java.util.Iterator;
+import java.io.Serializable;
 
-public class Furniture {
+public class Furniture implements Serializable {
     private String name;
     private String desc;
     private String extdesc;

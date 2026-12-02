@@ -1,9 +1,9 @@
 package zorklike;
 
-import java.util.Iterator;
+import java.io.Serializable;
 
 
-public class Item {
+public class Item implements Serializable {
     private Zorklike.Type type;
     private String name;
     private String desc;

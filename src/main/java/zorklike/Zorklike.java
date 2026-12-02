@@ -1,8 +1,7 @@
 package zorklike;
 
 //i need to add subjective verbs (i.e. things like "door" where itll assume you mean the most recently mentioned door)
-//also i need to add and functionality to some of the commands ("grab the key and the axe" will grab the key as it is the first mentioned word but not the axe)
-//actually that should be working fine hold on im looking into it
+//fuck no im so done with this T_T
 
 //import statements
 import java.util.ArrayList;
@@ -18,6 +17,7 @@ public class Zorklike {
 	//init variables
 	static Scanner scan;
 	static Dictionary dictionary;
+	static Save saver;
 	static enum Type {
 		KEY,
 		//cd was something but ive lowkey scrapped the idea
@@ -27,6 +27,8 @@ public class Zorklike {
 	};
 	public static List<Item> inventory;
 	public static List<Room> rooms;
+	//current room variable (for travel)
+	public static Room curRoom;
 	//abstract command method
 	@FunctionalInterface
 	public static interface Command {
@@ -90,11 +92,14 @@ public class Zorklike {
 		rooms.add(new Room("testroom3","testing room travel","yuh its testroom3", new Connection("left","testroom",true)));
 		rooms.get(2).addFurniture(new Furniture("countertop","a marble countertop","the marble glistens",false,true,new Item(Type.CD,"flash drive","small red 16gb flash drive","A small red flash drive, labeled \"Daravi 16GB\". A ring attached at the back of the drive lets you push the port outwards and pull it inwards.",true,0,0,"123.cmd"),new Item(Type.KEY,"gray","the color gray","its literally just gray",true,0,0,null)));
 
-		//current room variable (for travel)
-		Room[] curRoom = {rooms.get(0)};
+		//init curRoom
+		curRoom = rooms.get(0);
 
 		//init dictionary
 		dictionary = new Dictionary();
+
+		//init saver
+		saver = new Save();
 
 		//command and populate hashmap
 		//inventory
@@ -133,7 +138,7 @@ public class Zorklike {
 
 		//look around
 		Command lookAround = (String action, ArrayList<String> objects, ArrayList<String> targets) -> {
-			curRoom[0].getInfo(null);
+			curRoom.getInfo(null);
 			return 0;
 		};
 		commandHashMap.put("around",lookAround);
@@ -144,7 +149,7 @@ public class Zorklike {
 				if (targets.size() > 1) {
 					System.out.println(redBackground + "Hey, you can only travel to one room per command. Slow down. I will only move you to the first room in that list. My god. Talk about impatient." + resetFormatting);
 				}
-				Connection[] connectionList = curRoom[0].getConnections();
+				Connection[] connectionList = curRoom.getConnections();
 				for (Connection connect : connectionList) {
 					// multi word target gets here then just doesnt print anything.... why???
 					if (containsExactWord(targets.get(0),connect.getName())) {
@@ -153,9 +158,9 @@ public class Zorklike {
 							for (Room room : rooms) {
 								if (containsExactWord(targets.get(0),room.getName())) {
 									roomExists = true;
-									curRoom[0] = room;
+									curRoom = room;
 									System.out.print("You are now in " + room.getName() + ". " + room.getDescription() + ".\n");
-									curRoom[0].getInfo(null);
+									curRoom.getInfo(null);
 									return 0;
 								}
 							}
@@ -193,7 +198,7 @@ public class Zorklike {
 			else if (act.equals("backwards") || act.equals("backward")) {
 				act = "back";
 			}
-			for (Connection connect : curRoom[0].getConnections()) {
+			for (Connection connect : curRoom.getConnections()) {
 				if (connect.getSide().equals(act)) {
 					if (connect.isOpen()) {
 						String name = connect.getName();
@@ -202,9 +207,9 @@ public class Zorklike {
 						String fixed = String.join("",upper);
 						for (Room room : rooms) {
 							if (containsExactWord(name,room.getName())) {
-								curRoom[0] = room;
+								curRoom = room;
 								System.out.print("You are now in " + fixed + ". " + room.getDescription() + ".\n");
-								curRoom[0].getInfo(null);
+								curRoom.getInfo(null);
 								return 0;
 							}
 						}
@@ -229,7 +234,7 @@ public class Zorklike {
 
 		//grabbing items
 		Command grabItem = (String action, ArrayList<String> objects, ArrayList<String> targets) -> {
-			List<Furniture> furnl = curRoom[0].getFurnL();
+			List<Furniture> furnl = curRoom.getFurnL();
 			if (objects==null) {
 				if (targets!=null) {
 					for (Iterator<String> x=targets.iterator();x.hasNext();) {
@@ -314,7 +319,7 @@ public class Zorklike {
 
 		//quit
 		Command quit = (String action, ArrayList<String> objects, ArrayList<String> targets) -> {
-			System.out.print("Are you sure you want to quit? Your progress will not be saved. If you wish to save, please say \"save\". [y/n] ");
+			System.out.print("Are you sure you want to quit? Your progress will not be saved. If you wish to save, please say \"save\". [y/n/save] ");
 			String input = scan.nextLine();
 			if (input.equalsIgnoreCase("y")||input.equalsIgnoreCase("yes")) {
 				System.out.println(blueBackground + "Byebye!" + resetFormatting);
@@ -325,9 +330,6 @@ public class Zorklike {
 				return 0;
 			}
 			else if (input.equalsIgnoreCase("save")) {
-				//can i run save from another async func
-				//ts not working man FIX THIIIIIIIIIIIS
-				System.out.println("ts not implemented yet yo");
 				commandHashMap.get("save").command(null,null,null);
 			}
 			return 0;
@@ -336,15 +338,31 @@ public class Zorklike {
 
 		//save
 		Command	save = (String action, ArrayList<String> objects, ArrayList<String> targets) -> {
+			saver.saveGame(scan);
 			return 0;
 		};
 		commandHashMap.put("save",save);
 
 		//load
 		Command load = (String action, ArrayList<String> objects, ArrayList<String> targets) -> {
+			saver.loadGame(scan);
 			return 0;
 		};
 		commandHashMap.put("load",load);
+
+		//list saves
+		Command saves = (String action, ArrayList<String> objects, ArrayList<String> targets) -> {
+			saver.listSaves();
+			return 0;
+		};
+		commandHashMap.put("saves",saves);
+
+		//delete saves
+		Command delete = (String action, ArrayList<String> objects, ArrayList<String> targets) -> {
+			saver.deleteSave(scan);
+			return 0;
+		};
+		commandHashMap.put("delete",delete);
 
 		//examine an object/item
 		Command examine = (String action, ArrayList<String> objects, ArrayList<String> targets) -> {
@@ -379,7 +397,7 @@ public class Zorklike {
 						}
 						for (Room room : rooms) {
 							if (containsExactWord(targets.get(0),room.getName())) {
-								room.getInfo(curRoom[0].getConnections());
+								room.getInfo(curRoom.getConnections());
 								roomSuccess = true;
 							}
 						}
@@ -397,7 +415,7 @@ public class Zorklike {
 							boolean isInRoom = false;
 							for (Furniture furn : furnl) {
 								if (containsExactWord(furn.getName(),target)) {
-									for (Furniture furnr : curRoom[0].getFurnL()) {
+									for (Furniture furnr : curRoom.getFurnL()) {
 										if (containsExactWord(furn.getName(),furnr.getName())) {
 											isInRoom = true;
 											System.out.println("You examine the " + furn.getName() + ":");
@@ -550,7 +568,7 @@ public class Zorklike {
 			boolean checkFurniture = dictionary.searchFurniture(openable);
 
 			if (checkRooms) {
-				Connection[] clist = curRoom[0].getConnections();
+				Connection[] clist = curRoom.getConnections();
 				for (Connection connection : clist) {
 					if (containsExactWord(openable,connection.getName())) {
 						if (!connection.isOpen()) {
@@ -628,7 +646,7 @@ public class Zorklike {
 			}
 			else {
 				//furniture unlocking
-				List<Furniture> furnl = curRoom[0].getFurnL();
+				List<Furniture> furnl = curRoom.getFurnL();
 				for (Furniture furn : furnl) {
 					if (containsExactWord(openable, furn.getName())) {
 						if (!furn.isOpen()) {

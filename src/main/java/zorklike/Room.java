@@ -3,9 +3,10 @@ package zorklike;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.io.Serializable;
 
 
-public class Room {
+public class Room implements Serializable {
     private String name;
     private String desc;
     private String extdesc;
