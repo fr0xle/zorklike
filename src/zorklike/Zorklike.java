@@ -974,7 +974,7 @@ public class Zorklike {
 
 				//response
 				// debug
-				System.out.println("action: " + action);
+				/*System.out.println("action: " + action);
 				System.out.println("target(s):");
 				for (String target : targets) {
 					System.out.print(target + targets.size() + ",");
@@ -984,7 +984,7 @@ public class Zorklike {
 				for (String object : objects) {
 					System.out.print(object + objects.size() + ",");
 				}
-				System.out.println();
+				System.out.println();*/
 				//command
 				System.out.print(resetFormatting);
 				if (objects.size()==0) {
