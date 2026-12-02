@@ -8,3 +8,10 @@ build
 
 # Ignore Kotlin plugin data
 .kotlin
+
+# ignore save folder
+save/
+
+#ignore build stuff
+build/
+Zorklike.jar

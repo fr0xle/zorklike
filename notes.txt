@@ -1,2 +1,0 @@
-- parser is fucked (move to the testroom2 returns no room but move to testroom2 does)
-- fix all printed text of rooms as 
