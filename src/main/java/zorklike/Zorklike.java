@@ -86,7 +86,7 @@ public class Zorklike {
 		//testroom2
 		rooms.add(new Room("testroom2","testing room travel","yuhhhh",new Connection("back","testroom",true,"key","axe")));
 		//testroom2 items
-		rooms.get(1).addFurniture(new Furniture("iron chest","a iron chest","A locked iron chest sits in the center of the room.",true,false,new Item(Type.RANDOM,"lint","ball of lint","A ball of lint.",false,0,0,null)).addRequirements("gray"));
+		rooms.get(1).addFurniture(new Furniture("iron chest","a iron chest","An iron chest sits in the center of the room.",true,false,new Item(Type.RANDOM,"lint","ball of lint","A ball of lint.",false,0,0,null)).addRequirements("gray"));
 
 		// behind you, testroom
 

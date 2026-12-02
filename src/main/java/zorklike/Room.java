@@ -103,11 +103,21 @@ public class Room implements Serializable {
                     }
                 }
                 else {
-                    iteml.add(extdesc);
+										if (furn.isOpen()) {
+											iteml.add(extdesc + " It is unlocked.");
+										}
+										else {
+											iteml.add(extdesc + " It is locked.");
+										}
                 }
             }
             else {
-                iteml.add(extdesc);
+							if (furn.isOpen()) {
+								iteml.add(extdesc + " It is unlocked.");
+							}
+							else {
+							 iteml.add(extdesc + " It is locked.");
+							}
             }
         }
         if (connects!=null) {

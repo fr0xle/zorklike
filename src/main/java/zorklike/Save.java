@@ -14,7 +14,7 @@ import java.util.Iterator;
 //whether furniture and rooms are unlocked or not
 //i could probably just save the items and use that info on load! each item is entirely unique, so it stands to reason that if the savedata has an item in the inventory that is in a locked room in a locked chest, both the room and chest must be unlocked. i have to loop through each furn inventory and if an item in the save inventory is in there, i delete it and unlock the furniture and the room
 //nvm lol the connection class is more specific rooms dont just unlock they have sides that are unlocked (itll work for furniture tho)
-//instead of saving items save entire room list and change it on load. DO THIS DO THIS DO THIS RAAAH
+//instead of saving items save entire room list and change it on load. 
 
 
 class SaveObj implements Serializable {
