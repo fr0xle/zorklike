@@ -6,6 +6,7 @@ import java.util.Arrays;
 import java.io.Serializable;
 
 public class Furniture implements Serializable {
+		private static final long serialVersionUID = Zorklike.VERSION;
     private String name;
     private String desc;
     private String extdesc;
@@ -56,6 +57,10 @@ public class Furniture implements Serializable {
             iteml.remove(item);
         }
     }
+		public void saveOpen() {
+				isOpen=true;
+				requirements=null;
+		}
     public boolean useItem(String item) {
         if (requirements.contains(item)) {
             requirements.remove(item);

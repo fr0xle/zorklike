@@ -4,6 +4,7 @@ import java.io.Serializable;
 
 
 public class Item implements Serializable {
+		private static final long serialVersionUID = Zorklike.VERSION;
     private Zorklike.Type type;
     private String name;
     private String desc;

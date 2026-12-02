@@ -5,7 +5,7 @@ import java.nio.file.*;
 import java.util.Scanner;
 import java.util.stream.Stream;
 import java.util.List;
-import java.util.ArrayList;
+import java.util.Iterator;
 
 //what info do i need saved?
 //inventory
@@ -13,15 +13,20 @@ import java.util.ArrayList;
 //room inventories
 //whether furniture and rooms are unlocked or not
 //i could probably just save the items and use that info on load! each item is entirely unique, so it stands to reason that if the savedata has an item in the inventory that is in a locked room in a locked chest, both the room and chest must be unlocked. i have to loop through each furn inventory and if an item in the save inventory is in there, i delete it and unlock the furniture and the room
+//nvm lol the connection class is more specific rooms dont just unlock they have sides that are unlocked (itll work for furniture tho)
+//instead of saving items save entire room list and change it on load. DO THIS DO THIS DO THIS RAAAH
 
 
 class SaveObj implements Serializable {
+	private static final long serialVersionUID = Zorklike.VERSION;
 	public List<Item> inventory;
 	public Room curRoom;
+	public List<Room> rooms;
 
-	public SaveObj(List<Item> inventory, Room curRoom) {
+	public SaveObj(List<Item> inventory, Room curRoom, List<Room> rooms) {
 		this.inventory=inventory;
 		this.curRoom=curRoom;
+		this.rooms=rooms;
 	}
 }
 
@@ -42,7 +47,7 @@ public class Save {
 		if (fileName.isEmpty()) fileName = "save";
 
 		Path targetFile = resolveUniqueFile(fileName);
-		SaveObj object = new SaveObj(Zorklike.inventory,Zorklike.curRoom);
+		SaveObj object = new SaveObj(Zorklike.inventory,Zorklike.curRoom,Zorklike.rooms);
 
 		try (ObjectOutputStream out = new ObjectOutputStream(Files.newOutputStream(targetFile))) {
 			out.writeObject(object);
@@ -69,6 +74,8 @@ public class Save {
 			SaveObj object = (SaveObj) in.readObject();
 			Zorklike.inventory = object.inventory;
 			Zorklike.curRoom = object.curRoom;
+			Zorklike.rooms = object.rooms;
+			
 			System.out.println("Loaded " + save + "!");
 		}
 		catch (IOException | ClassNotFoundException e ) {

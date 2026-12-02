@@ -14,6 +14,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class Zorklike {
+	//version number
+	public static final long VERSION = 1L;
 	//init variables
 	static Scanner scan;
 	static Dictionary dictionary;
@@ -177,10 +179,6 @@ public class Zorklike {
 							}
 							return 0;
 						}
-					}
-					else if (targets==null) {
-						System.out.println("...Where?");
-						return 0;
 					}
 				}
 			}
@@ -386,9 +384,9 @@ public class Zorklike {
 				//examining a room
 				else if (targets!=null) {
 					boolean checkRooms = dictionary.searchRooms(targets.get(0).toLowerCase());
-					boolean roomSuccess = false;
+					//boolean roomSuccess = false;
 					boolean checkFurniture = dictionary.searchFurniture(targets.get(0).toLowerCase());
-					boolean furnSuccess = false;
+					//boolean furnSuccess = false;
 					//examining rooms
 					if (checkRooms) {
 						targets.removeIf(target -> target.equalsIgnoreCase("door"));
@@ -398,7 +396,7 @@ public class Zorklike {
 						for (Room room : rooms) {
 							if (containsExactWord(targets.get(0),room.getName())) {
 								room.getInfo(curRoom.getConnections());
-								roomSuccess = true;
+								//roomSuccess = true;
 							}
 						}
 					}
@@ -476,7 +474,7 @@ public class Zorklike {
 											else {
 												System.out.println("    You try to peer inside, but it is closed.");
 											}
-											furnSuccess = true;
+											//furnSuccess = true;
 										}
 									}
 								}
@@ -565,7 +563,6 @@ public class Zorklike {
 				System.out.println(redBackground + "error on opening" + resetFormatting);
 			}
 			boolean checkRooms = dictionary.searchRooms(openable);
-			boolean checkFurniture = dictionary.searchFurniture(openable);
 
 			if (checkRooms) {
 				Connection[] clist = curRoom.getConnections();
@@ -725,6 +722,7 @@ public class Zorklike {
 		};
 		commandHashMap.put("open",open);
 		commandHashMap.put("unlock",open);
+		commandHashMap.put("use",open);
 
 		//game running
 		while (run) {

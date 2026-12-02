@@ -7,6 +7,7 @@ import java.util.Arrays;
 import java.io.Serializable;
 
 public class Connection implements Serializable {
+		private static final long serialVersionUID = Zorklike.VERSION;
     private String side;
     private String room;
     private boolean open;

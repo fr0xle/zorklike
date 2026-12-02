@@ -7,6 +7,7 @@ import java.io.Serializable;
 
 
 public class Room implements Serializable {
+		private static final long serialVersionUID = Zorklike.VERSION;
     private String name;
     private String desc;
     private String extdesc;
@@ -229,7 +230,7 @@ public class Room implements Serializable {
         }
         return true;
     }
-    public boolean getFurnInfo(Furniture furniture) {
+    /*public boolean getFurnInfo(Furniture furniture) {
         List<String> iteml = new ArrayList<String>();
         for (Furniture furn : furnl) {
             List<Item> citeml = furn.getItemL();
@@ -238,5 +239,5 @@ public class Room implements Serializable {
 
         }
         return true;
-    }
+    }*/
 }
