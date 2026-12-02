@@ -26,6 +26,7 @@ public class Zorklike {
 		CD,
 		WEAPON,
 		RANDOM,
+		WIN,
 	};
 	public static List<Item> inventory;
 	public static List<Room> rooms;
@@ -77,22 +78,28 @@ public class Zorklike {
 		scan = new Scanner(System.in);
 		//create rooms
 
-		//testroom (requires key and axe from all connections)
-		rooms.add(new Room("testroom","test room","its testroom oh yeah",new Connection("front","testroom2",false,"key"),new Connection("right","testroom3",true)));
-		//testroom items
-		rooms.get(0).addFurniture(new Furniture("table","wooden table", "A wooden table stands in the corner",false,true,new Item(Type.KEY,"key","simple key","A small silver key. It feels cold to the touch.",true,0,0,null),new Item(Type.WEAPON,"axe","fireaxe","A hefty red and yellow axe similar to those that the local fire department uses. How did this end up here?",true,10,100,null)));
-		// in front of you, testroom2, to your right, testroom3
+		//front hallway (requires key and axe from all connections)
+		rooms.add(new Room("hallway","front hallway","the hallway connecting to the front door",new Connection("front","living room",false,"key"),new Connection("right","kitchen",true)));
+		//hallway items
+		rooms.get(0).addFurniture(new Furniture("table","wooden table", "A wooden table stands in the corner",false,true,new Item(Type.KEY,"key","simple key","A small silver key. It feels cold to the touch.",true,0,0,null),new Item(Type.WEAPON,"axe","fireaxe","A hefty red and yellow axe similar to those that the local fire department uses. How did this end up here?",true,10,100,null)), new Furniture("computer","personal computer","A personal computer sits on the ground.",true,false,new Item(Type.WIN,"trophy","a golden trophy","A golden trophy. You win the game!",true,0,0,null)).addRequirements("flash drive","computer key"));
+		// in front of you, the living room, to your right, the kitchen
 
-		//testroom2
-		rooms.add(new Room("testroom2","testing room travel","yuhhhh",new Connection("back","testroom",true,"key","axe")));
-		//testroom2 items
-		rooms.get(1).addFurniture(new Furniture("iron chest","a iron chest","An iron chest sits in the center of the room.",true,false,new Item(Type.RANDOM,"lint","ball of lint","A ball of lint.",false,0,0,null)).addRequirements("gray"));
+		//living room
+		rooms.add(new Room("living room","the living room","what a comfy room",new Connection("back","hallway",true,"key","axe"),new Connection("right","dining room",true)));
+		//living room items
+		rooms.get(1).addFurniture(new Furniture("iron chest","a iron chest","An iron chest sits in the center of the room.",true,false,new Item(Type.RANDOM,"lint","ball of lint","A ball of lint.",false,0,0,null)).addRequirements("chest key"));
 
-		// behind you, testroom
+		// behind you, front hallway
 
-		//testroom3
-		rooms.add(new Room("testroom3","testing room travel","yuh its testroom3", new Connection("left","testroom",true)));
-		rooms.get(2).addFurniture(new Furniture("countertop","a marble countertop","the marble glistens",false,true,new Item(Type.CD,"flash drive","small red 16gb flash drive","A small red flash drive, labeled \"Daravi 16GB\". A ring attached at the back of the drive lets you push the port outwards and pull it inwards.",true,0,0,"123.cmd"),new Item(Type.KEY,"gray","the color gray","its literally just gray",true,0,0,null)));
+		//the kitchen
+		rooms.add(new Room("kitchen","the kitchen","i bet plenty of yummy food was made here", new Connection("left","hallway",true),new Connection("front","dining room",true)));
+		//kitchen items
+		rooms.get(2).addFurniture(new Furniture("countertop","a marble countertop","the marble glistens",false,true,new Item(Type.CD,"flash drive","small red 16gb flash drive","A small red flash drive, labeled \"Daravi 16GB\". A ring attached at the back of the drive lets you push the port outwards and pull it inwards.",true,0,0,"123.cmd"),new Item(Type.KEY,"chest key","a key for a locked chest","its cold to the touch",true,0,0,null)));
+
+		//the dining room FINISH CONNECTING THIS PLEASE WITH THE OTHER ROOMS THEY DONT HAVE CONECTIONS TO IT
+		rooms.add(new Room("dining room","the dining room","what a comfortable home", new Connection("left","living room",true),new Connection("back","kitchen",true)));
+		//dining room furniture
+		rooms.get(3).addFurniture(new Furniture("dining table","a large dining table","A dining table made from expensive-looking wood. A glass chandelier hangs from the ceiling.",false,true),new Furniture("wooden crate","a small wooden crate","an out-of-place wooden crate sits in the corner.",true,false,new Item(Type.KEY,"computer key","a key for a personal computer","i always thought physical computer keys were cool",true,0,0,null)).addRequirements("axe"));
 
 		//init curRoom
 		curRoom = rooms.get(0);
@@ -985,6 +992,12 @@ public class Zorklike {
 				}
 				if (targets.size()==0) {
 					targets=null;
+				}
+				for (Item item : inventory) { 
+					if (item.getName().equalsIgnoreCase("trophy")) {
+						System.out.println("Yay you win hooray!");
+						System.exit(0);
+					}
 				}
 				commandHashMap.get(action).command(action,objects,targets);
 			}

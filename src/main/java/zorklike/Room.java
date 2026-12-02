@@ -70,46 +70,48 @@ public class Room implements Serializable {
             List<Item> citeml = furn.getItemL();
             String extdesc = furn.getExtendedDescription();
             if (furn.isOpen()) {
-                if (citeml.size()>0) {
-                    List<String> tempNameStorage = new ArrayList<String>();
-                    for (Item it : citeml) {
-                        String itnm = it.getName(); 
-                        List<String> aOrAn = new ArrayList<String>(Arrays.asList(itnm.split("")));
-                        if (aOrAn.get(0).toLowerCase().equals("a")||aOrAn.get(0).toLowerCase().equals("e")||aOrAn.get(0).toLowerCase().equals("i")||aOrAn.get(0).toLowerCase().equals("o")||aOrAn.get(0).toLowerCase().equals("u")) {
+								if (citeml!=null) {
+									if (citeml.size()>0) {
+											List<String> tempNameStorage = new ArrayList<String>();
+											for (Item it : citeml) {
+													String itnm = it.getName(); 
+													List<String> aOrAn = new ArrayList<String>(Arrays.asList(itnm.split("")));
+													if (aOrAn.get(0).toLowerCase().equals("a")||aOrAn.get(0).toLowerCase().equals("e")||aOrAn.get(0).toLowerCase().equals("i")||aOrAn.get(0).toLowerCase().equals("o")||aOrAn.get(0).toLowerCase().equals("u")) {
                             tempNameStorage.add("an " + itnm);
-                        }
-                        else {
+													}
+													else {
                             tempNameStorage.add("a " + itnm);
-                        }
-                    }
-                    if (tempNameStorage.size()>1) {
-                        tempNameStorage.set(tempNameStorage.size()-1,"and " + (tempNameStorage.get(tempNameStorage.size()-1)));
-                    }
-                    if (tempNameStorage.size()>2) {
-                        if (furn.isContainer()) {
-                            iteml.add("in the " + furn.getName() + " there is " + String.join(", ",tempNameStorage));
-                        }
-                        else {
-                            iteml.add("on the " + furn.getName() + " there is " + String.join(", ",tempNameStorage));
-                        }
-                    }
-                    else {
-                        if (furn.isContainer()) {
-                            iteml.add("in the " + furn.getName() + " there is " + String.join(" ",tempNameStorage));
-                        }
-                        else {
-                            iteml.add("on the " + furn.getName() + " there is " + String.join(" ",tempNameStorage));
-                        }
-                    }
-                }
-                else {
-										if (furn.isOpen()) {
-											iteml.add(extdesc + " It is unlocked.");
-										}
-										else {
-											iteml.add(extdesc + " It is locked.");
-										}
-                }
+													}
+											}
+											if (tempNameStorage.size()>1) {
+												tempNameStorage.set(tempNameStorage.size()-1,"and " + (tempNameStorage.get(tempNameStorage.size()-1)));
+											}
+											if (tempNameStorage.size()>2) {
+													if (furn.isContainer()) {
+															iteml.add("in the " + furn.getName() + " there is " + String.join(", ",tempNameStorage));
+													}
+													else {
+															iteml.add("on the " + furn.getName() + " there is " + String.join(", ",tempNameStorage));
+													}
+											}
+											else {
+													if (furn.isContainer()) {
+															iteml.add("in the " + furn.getName() + " there is " + String.join(" ",tempNameStorage));
+													}
+													else {
+															iteml.add("on the " + furn.getName() + " there is " + String.join(" ",tempNameStorage));
+													}
+											}
+									}
+									else {
+											if (furn.isOpen()) {
+												iteml.add(extdesc + " It is unlocked.");
+											}
+											else {
+												iteml.add(extdesc + " It is locked.");
+											}
+									}
+								}
             }
             else {
 							if (furn.isOpen()) {

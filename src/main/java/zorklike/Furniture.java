@@ -33,6 +33,19 @@ public class Furniture implements Serializable {
             requirements=null;
         }
     }
+		public Furniture(String nm,String ds,String exds,boolean isc,boolean iso) {
+				name=nm;
+				desc=ds;
+				extdesc=exds;
+				isContainer=isc;
+				if (isc) {
+					isOpen=iso;
+				}
+				else {
+					isOpen=true;
+				}
+				iteml=null;
+		}
     public Furniture() {
         name=null;
         desc=null;
